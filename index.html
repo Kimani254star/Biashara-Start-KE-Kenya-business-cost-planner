@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BiasharaStart KE — Know what your business really costs</title>
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem("biasharastart_theme");
+    if(!t && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+    if(t === "dark") document.documentElement.setAttribute("data-theme","dark");
+  }catch(e){}
+})();
+</script>
 <style>
 :root{
   --paper:#F5EFDC;
@@ -25,7 +34,28 @@
   --radius:2px;
   --shadow:0 1px 2px rgba(30,42,30,.08), 0 8px 24px -12px rgba(30,42,30,.18);
 }
-*{box-sizing:border-box;}
+html[data-theme="dark"]{
+  --paper:#181510;
+  --paper2:#211D16;
+  --card:#221E17;
+  --ink:#EFE7D6;
+  --ink-soft:#B3A78F;
+  --line:rgba(239,231,214,.14);
+  --line-strong:rgba(239,231,214,.24);
+  --forest:#57A280;
+  --forest-light:#6BBF97;
+  --forest-dim:#1E332A;
+  --gold:#E0AC4D;
+  --gold-light:#3B2E13;
+  --clay:#DD8A73;
+  --clay-light:#3A241E;
+  --teal:#7FB9D4;
+  --teal-light:#1D2E36;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+html[data-theme="dark"] body{background-image:linear-gradient(var(--line) 1px, transparent 1px);}
+html[data-theme="dark"] ::selection{background:var(--forest-dim);color:var(--ink);}
+*{box-sizing:border-box;font-family:'Cambria', Georgia, 'Times New Roman', serif;}
 html{scroll-behavior:smooth;}
 body{
   margin:0;
@@ -34,12 +64,16 @@ body{
     linear-gradient(var(--line) 1px, transparent 1px);
   background-size: 100% 2.1em;
   color:var(--ink);
-  font-family:'Cambria', Georgia, 'Times New Roman', serif;
+  font-family:'Cambria', Georgia, 'Cambria', serif;
   line-height:1.5;
   -webkit-font-smoothing:antialiased;
+  transition:background-color .2s ease, color .2s ease;
 }
-h1,h2,h3,.display{font-family:'Cambria', Georgia, 'Times New Roman', serif;font-weight:700;letter-spacing:-.01em;}
-.mono{font-family:'Cambria', Georgia, 'Times New Roman', serif;}
+body, .card, .choice, .tier, input, select, textarea, .litem, .ledger, .ledger-cat, .modal-card, .plan-card, nav.tabs button, .sidebar, .download-bar{
+  transition:background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+h1,h2,h3,.display{font-family:'Cambria', Georgia, 'Cambria', serif;font-weight:700;letter-spacing:-.01em;}
+.mono{font-family:'Cambria', Georgia, 'Cambria', serif;}
 a{color:inherit;}
 button{font-family:inherit;cursor:pointer;}
 ::selection{background:var(--gold-light);}
@@ -55,6 +89,23 @@ button{font-family:inherit;cursor:pointer;}
 }
 .sidebar .brand{padding:0 20px 18px;border-bottom:1.5px solid var(--line);margin-bottom:12px;}
 .main-col{flex:1;min-width:0;}
+
+.theme-toggle{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:0 20px 16px;padding:9px 12px;border:1.5px solid var(--line-strong);border-radius:8px;
+  background:var(--paper2);
+}
+.theme-toggle span{font-size:.8rem;font-weight:700;display:flex;align-items:center;gap:6px;}
+.switch{
+  position:relative;width:40px;height:22px;border-radius:20px;background:var(--line-strong);
+  border:1.5px solid var(--ink);flex:none;cursor:pointer;padding:0;
+}
+.switch i{
+  position:absolute;top:1px;left:1px;width:16px;height:16px;border-radius:50%;
+  background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .18s ease;
+}
+html[data-theme="dark"] .switch i{transform:translateX(17px);}
+html[data-theme="dark"] .switch{background:var(--forest);}
 
 .topbar{
   position:sticky;top:0;z-index:50;
@@ -132,7 +183,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 90px;}
   padding:22px;box-shadow:var(--shadow);
 }
 .section-label{
-  font-family:'Cambria', Georgia, 'Times New Roman', serif;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;
+  font-family:'Cambria', Georgia, 'Cambria', serif;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;
   color:var(--forest);margin:0 0 6px;display:flex;align-items:center;gap:8px;
 }
 .section-label::before{content:"";width:22px;height:1.5px;background:var(--forest);}
@@ -212,7 +263,7 @@ select:focus,input:focus{border-color:var(--forest);}
   border-radius:8px;padding:16px 18px;margin-bottom:26px;font-size:.94rem;
 }
 .gap-banner.ok{border-color:var(--forest);background:var(--forest-dim);color:var(--forest);}
-.gap-banner b{font-family:'Cambria', Georgia, 'Times New Roman', serif;}
+.gap-banner b{font-family:'Cambria', Georgia, 'Cambria', serif;}
 
 .ledger{border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--card);margin-bottom:10px;}
 .ledger-cat{
@@ -227,14 +278,14 @@ select:focus,input:focus{border-color:var(--forest);}
 .litem-main{flex:1;min-width:0;}
 .litem-label{font-weight:600;font-size:.92rem;}
 .litem-badge{
-  display:inline-block;font-family:'Cambria', Georgia, 'Times New Roman', serif;font-size:.63rem;font-weight:700;
+  display:inline-block;font-family:'Cambria', Georgia, 'Cambria', serif;font-size:.63rem;font-weight:700;
   letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:3px;margin-top:4px;
   border:1px solid currentColor;
 }
 .litem-badge.official{color:var(--clay);background:var(--clay-light);}
 .litem-badge.estimate{color:var(--teal);background:var(--teal-light);}
 .litem-badge.confirmed{color:var(--gold);background:var(--gold-light);}
-.litem-amt{font-family:'Cambria', Georgia, 'Times New Roman', serif;font-weight:600;font-size:.95rem;white-space:nowrap;}
+.litem-amt{font-family:'Cambria', Georgia, 'Cambria', serif;font-weight:600;font-size:.95rem;white-space:nowrap;}
 .litem-why{
   background:transparent;border:1px solid var(--line-strong);border-radius:5px;
   font-size:.72rem;padding:4px 9px;color:var(--ink-soft);font-weight:600;white-space:nowrap;
@@ -245,7 +296,7 @@ select:focus,input:focus{border-color:var(--forest);}
   border-top:1px dashed var(--line);margin-top:0;padding-top:10px;
 }
 .litem-explain.open{display:block;}
-.litem-explain .src{display:block;margin-top:6px;font-family:'Cambria', Georgia, 'Times New Roman', serif;font-size:.72rem;color:var(--forest);}
+.litem-explain .src{display:block;margin-top:6px;font-family:'Cambria', Georgia, 'Cambria', serif;font-size:.72rem;color:var(--forest);}
 .ledger-total{
   display:flex;justify-content:space-between;padding:13px 16px;background:var(--paper2);
   font-weight:800;border-top:2px solid var(--ink);
@@ -269,14 +320,14 @@ select:focus,input:focus{border-color:var(--forest);}
 
 table.gov{width:100%;border-collapse:collapse;font-size:.88rem;}
 table.gov th{
-  text-align:left;font-family:'Cambria', Georgia, 'Times New Roman', serif;font-size:.7rem;text-transform:uppercase;
+  text-align:left;font-family:'Cambria', Georgia, 'Cambria', serif;font-size:.7rem;text-transform:uppercase;
   letter-spacing:.08em;color:var(--ink-soft);padding:9px 10px;border-bottom:2px solid var(--ink);
 }
 table.gov td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
 table.gov tr:last-child td{border-bottom:none;}
 .stamp{
   display:inline-block;border:1.5px solid;border-radius:5px;padding:1px 7px;font-size:.65rem;
-  font-family:'Cambria', Georgia, 'Times New Roman', serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  font-family:'Cambria', Georgia, 'Cambria', serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
   transform:rotate(-2deg);
 }
 .stamp.o{border-color:var(--clay);color:var(--clay);}
@@ -288,7 +339,7 @@ table.gov tr:last-child td{border-bottom:none;}
   border:1.5px solid var(--line-strong);border-radius:6px;padding:9px 12px;margin-bottom:6px;
   background:var(--forest-dim);font-size:.87rem;
 }
-.cost-chip b{font-family:'Cambria', Georgia, 'Times New Roman', serif;}
+.cost-chip b{font-family:'Cambria', Georgia, 'Cambria', serif;}
 .cost-chip button{background:none;border:none;color:var(--clay);font-weight:700;font-size:.9rem;padding:0 4px;}
 .cost-chip button:hover{text-decoration:underline;}
 
@@ -299,13 +350,13 @@ table.gov tr:last-child td{border-bottom:none;}
   background:var(--forest);color:var(--paper);border-radius:8px;padding:20px;margin-top:16px;
 }
 .result-box .k{font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;opacity:.8;}
-.result-box .v{font-family:'Cambria', Georgia, 'Times New Roman', serif;font-size:1.9rem;font-weight:700;margin-top:4px;}
+.result-box .v{font-family:'Cambria', Georgia, 'Cambria', serif;font-size:1.9rem;font-weight:700;margin-top:4px;}
 .result-box.warn{background:var(--clay);}
 .result-line{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.9rem;}
 
 .county-badge{
   display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;
-  border:1px solid var(--line-strong);font-size:.78rem;margin:3px;font-family:'Cambria', Georgia, 'Times New Roman', serif;
+  border:1px solid var(--line-strong);font-size:.78rem;margin:3px;font-family:'Cambria', Georgia, 'Cambria', serif;
 }
 .tier-dot{width:8px;height:8px;border-radius:50%;}
 .t1{background:var(--clay);}
@@ -316,14 +367,18 @@ table.gov tr:last-child td{border-bottom:none;}
 textarea{width:100%;min-height:260px;font-family:'Cambria', Georgia, 'Times New Roman', serif;font-size:.78rem;padding:12px;border:1.5px solid var(--line-strong);border-radius:6px;background:var(--card);}
 .editrow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center;font-size:.85rem;}
 .editrow input{padding:6px 8px;font-size:.82rem;}
-.editrow.head{font-family:'Cambria', Georgia, 'Times New Roman', serif;font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);border-bottom:2px solid var(--ink);}
+.editrow.head{font-family:'Cambria', Georgia, 'Cambria', serif;font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);border-bottom:2px solid var(--ink);}
 
 .empty{
   border:1.5px dashed var(--line-strong);border-radius:8px;padding:40px 20px;text-align:center;color:var(--ink-soft);
 }
-.empty b{display:block;color:var(--ink);font-family:'Cambria', Georgia, 'Times New Roman', serif;font-size:1.15rem;margin-bottom:6px;}
+.empty b{display:block;color:var(--ink);font-family:'Cambria', Georgia, 'Cambria', serif;font-size:1.15rem;margin-bottom:6px;}
 
-footer{background:var(--ink);color:var(--paper);margin-top:40px;}
+footer{
+  --paper:#F5EFDC; --ink:#1E2A1E; --gold:#B8811F; --gold-light:#F3E3BC;
+  --clay-light:#F3DCD4; --teal-light:#DCE9EE;
+  background:var(--ink);color:var(--paper);margin-top:40px;
+}
 .foot-inner{max-width:1180px;margin:0 auto;padding:44px 20px 0;}
 .foot-top{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.1fr;gap:32px;padding-bottom:34px;}
 @media(max-width:900px){.foot-top{grid-template-columns:1fr 1fr;}}
@@ -337,17 +392,17 @@ footer{background:var(--ink);color:var(--paper);margin-top:40px;}
 .foot-stamprow .stamp.o{border-color:var(--clay-light);color:var(--clay-light);}
 .foot-stamprow .stamp.e{border-color:var(--teal-light);color:var(--teal-light);}
 .foot-stamprow .stamp.c{border-color:var(--gold-light);color:var(--gold-light);}
-.foot-h{font-family:'Cambria', Georgia, 'Times New Roman', serif;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gold-light);margin:0 0 14px;}
+.foot-h{font-family:'Cambria', Georgia, 'Cambria', serif;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gold-light);margin:0 0 14px;}
 .foot-links{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;}
 .foot-links button, .foot-links a{
   background:none;border:none;padding:0;text-align:left;color:rgba(245,239,220,.78);
-  font-size:.86rem;font-family:'Cambria', Georgia, 'Times New Roman', serif;cursor:pointer;text-decoration:none;
+  font-size:.86rem;font-family:'Cambria', Georgia, 'Cambria', serif;cursor:pointer;text-decoration:none;
 }
 .foot-links button:hover, .foot-links a:hover{color:var(--paper);text-decoration:underline;text-underline-offset:3px;}
 .foot-links a span{opacity:.55;font-family:'Cambria', Georgia, 'Times New Roman', serif;font-size:.7rem;margin-left:4px;}
 .foot-meta{display:flex;flex-direction:column;gap:9px;}
 .foot-meta-row{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;color:rgba(245,239,220,.7);border-bottom:1px dashed rgba(245,239,220,.18);padding-bottom:8px;}
-.foot-meta-row b{color:var(--paper);font-family:'Cambria', Georgia, 'Times New Roman', serif;font-weight:600;}
+.foot-meta-row b{color:var(--paper);font-family:'Cambria', Georgia, 'Cambria', serif;font-weight:600;}
 .foot-bottom{
   border-top:1px solid rgba(245,239,220,.18);padding:18px 0 26px;
   display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
@@ -372,7 +427,6 @@ footer{background:var(--ink);color:var(--paper);margin-top:40px;}
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
-/* ===== Download bar ===== */
 .download-bar{
   display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
   border:1.5px solid var(--ink);border-radius:8px;background:var(--forest-dim);
@@ -413,7 +467,6 @@ footer{background:var(--ink);color:var(--paper);margin-top:40px;}
 }
 @keyframes spin{to{transform:rotate(360deg);}}
 
-/* ===== Printable report (used for PDF export via browser print) ===== */
 #printReport{display:none;}
 .pr-total{display:flex;justify-content:space-between;font-weight:700;border-top:2px solid #111;padding:8px 0;margin-top:4px;}
 .pr-cat{background:#111;color:#fff;padding:6px 10px;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;margin-top:14px;}
@@ -428,7 +481,6 @@ footer{background:var(--ink);color:var(--paper);margin-top:40px;}
   }
 }
 
-/* ===== Saved plans ===== */
 .plan-card{
   border:1.5px solid var(--ink);border-radius:8px;background:var(--card);padding:16px 18px;
   margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
@@ -443,7 +495,7 @@ footer{background:var(--ink);color:var(--paper);margin-top:40px;}
 .compare-table td.amt{font-family:'Cambria', Georgia, 'Times New Roman', serif;}
 .compare-table tr.best td{background:var(--forest-dim);}
 
-/* ===== Funding gap: savings & loan tools ===== */
+
 .gap-tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;}
 @media(max-width:800px){.gap-tool-grid{grid-template-columns:1fr;}}
 </style>
@@ -458,6 +510,10 @@ footer{background:var(--ink);color:var(--paper);margin-top:40px;}
       <div class="brand-name">BiasharaStart<span style="color:var(--forest)">KE</span></div>
       <span class="brand-tag">Kenya business cost planner</span>
     </div>
+  </div>
+  <div class="theme-toggle">
+    <span id="themeLabel">☀️ Light mode</span>
+    <button class="switch" id="themeSwitch" role="switch" aria-checked="false" aria-label="Toggle dark mode"><i></i></button>
   </div>
   <nav class="tabs" id="tabNav">
     <button data-view="calc" class="active">🧮 Calculator</button>
@@ -481,7 +537,7 @@ footer{background:var(--ink);color:var(--paper);margin-top:40px;}
 <div class="main-col">
 <main>
 
-<!-- ===================== CALCULATOR VIEW ===================== -->
+
 <section class="view active" id="view-calc">
   <div class="hero">
     <div>
@@ -494,14 +550,14 @@ footer{background:var(--ink);color:var(--paper);margin-top:40px;}
   <div class="card">
     <div class="progress" id="progressBar"></div>
 
-    <!-- STEP 1: business type -->
+    
     <div class="step active" data-step="1">
       <h2>What business do you want to start?</h2>
       <p class="hint">This decides which equipment, stock and licences we plan for.</p>
       <div class="grid-choice" id="bizTypeGrid"></div>
     </div>
 
-    <!-- STEP 2: location -->
+    
     <div class="step" data-step="2">
       <h2>Where will it operate?</h2>
       <p class="hint">County matters — rent and permit costs differ a lot across Kenya.</p>
@@ -527,7 +583,6 @@ footer{background:var(--ink);color:var(--paper);margin-top:40px;}
       </div>
     </div>
 
-    <!-- STEP 3: size -->
     <div class="step" data-step="3">
       <h2>How big is this business?</h2>
       <p class="hint">Small, medium and large scale everything below — rent, equipment, stock and staffing.</p>
@@ -1501,9 +1556,7 @@ function updateCapitalBadge(){
     : `Budget: ${fmt(total)}`;
 }
 
-/* =========================================================================
-   DOWNLOAD: free CSV export
-   ========================================================================= */
+
 function downloadCSV(){
   if(!state.computed){ toast("Run the calculator first"); return; }
   const biz = FEES.biz[state.bizType];
@@ -1525,9 +1578,7 @@ function downloadCSV(){
 }
 document.getElementById("btnDownloadCSV").addEventListener("click", downloadCSV);
 
-/* =========================================================================
-   SHARE VIA WHATSAPP
-   ========================================================================= */
+
 document.getElementById("btnShareWA").addEventListener("click", ()=>{
   if(!state.computed){ toast("Run the calculator first"); return; }
   const biz = FEES.biz[state.bizType];
@@ -1547,9 +1598,6 @@ document.getElementById("btnShareWA").addEventListener("click", ()=>{
   window.open(url, "_blank", "noopener");
 });
 
-/* =========================================================================
-   SAVED PLANS (compare businesses)
-   ========================================================================= */
 const LS_PLANS = "biasharastart_plans_v1";
 function loadPlans(){
   try{ return JSON.parse(localStorage.getItem(LS_PLANS) || "[]"); }catch(e){ return []; }
@@ -1676,9 +1724,7 @@ function renderPlans(){
   });
 }
 
-/* =========================================================================
-   DOWNLOAD: paid PDF report (payment gate lives here)
-   ========================================================================= */
+
 const PDF_PRICE = 49; // KSh — where a real payment amount would be configured
 let pdfUnlockedForThisResult = false;
 
@@ -1768,9 +1814,6 @@ function generateAndPrintReport(){
   window.print();
 }
 
-/* =========================================================================
-   CHECKLIST VIEW
-   ========================================================================= */
 const COMMON_CHECKLIST = [
   {t:"Register your business", d:"Choose a structure (sole proprietorship, partnership, or limited company) and register via eCitizen / the Business Registration Service."},
   {t:"Get a KRA PIN", d:"Free via iTax. Needed to register for tax, open a business bank account, and apply for most permits."},
@@ -1811,9 +1854,6 @@ document.getElementById("checklistOut").addEventListener("change", e=>{
   saveCheck();
 });
 
-/* =========================================================================
-   GOVERNMENT COSTS VIEW
-   ========================================================================= */
 function renderGovTable(){
   const t = document.getElementById("govTable");
   let rows = FEES.common.map(it=>{
@@ -1830,9 +1870,6 @@ function renderGovTable(){
   t.innerHTML = `<thead><tr><th>Fee / requirement</th><th>Small → Large range</th><th>Type</th><th>Source</th></tr></thead><tbody>${rows}</tbody>`;
 }
 
-/* =========================================================================
-   EQUIPMENT & STOCK VIEW
-   ========================================================================= */
 function renderEquip(){
   const out = document.getElementById("equipOut");
   if(!state.bizType || !state.size){
@@ -1858,9 +1895,6 @@ function renderEquip(){
   `;
 }
 
-/* =========================================================================
-   PROFIT CALCULATOR
-   ========================================================================= */
 function prefillProfitFromState(){
   if(state.sales) document.getElementById("p_sales").value = state.sales;
   if(state.computed){
@@ -1901,9 +1935,6 @@ document.getElementById("btnCalcProfit").addEventListener("click", ()=>{
   `;
 });
 
-/* =========================================================================
-   BREAK-EVEN CALCULATOR
-   ========================================================================= */
 document.getElementById("btnCalcBE").addEventListener("click", ()=>{
   const fixed = +document.getElementById("b_fixed").value||0;
   const price = +document.getElementById("b_price").value||0;
@@ -1930,9 +1961,6 @@ document.getElementById("btnCalcBE").addEventListener("click", ()=>{
   `;
 });
 
-/* =========================================================================
-   FUNDING GAP VIEW
-   ========================================================================= */
 function renderGapView(){
   const out = document.getElementById("gapOut");
   if(!state.computed){
@@ -2035,9 +2063,6 @@ function renderGapView(){
   });
 }
 
-/* =========================================================================
-   COUNTY VIEW
-   ========================================================================= */
 function renderCountyList(){
   const out = document.getElementById("countyListOut");
   const byTier = {1:[],2:[],3:[]};
@@ -2050,9 +2075,6 @@ function renderCountyList(){
   `).join("");
 }
 
-/* =========================================================================
-   ADMIN VIEW
-   ========================================================================= */
 let adminMode = "common";
 document.getElementById("admin-common").addEventListener("click", ()=>{ adminMode="common"; renderAdmin(); });
 document.getElementById("admin-biz").addEventListener("click", ()=>{ adminMode="biz"; renderAdmin(); });
@@ -2180,9 +2202,7 @@ document.getElementById("btnResetDefaults").addEventListener("click", ()=>{
   if(state.computed) computeAndRender();
 });
 
-/* =========================================================================
-   FOOTER: quick links + back to top + fee-data status
-   ========================================================================= */
+
 document.querySelectorAll("[data-goto]").forEach(btn=>{
   btn.addEventListener("click", ()=> goToView(btn.dataset.goto));
 });
@@ -2197,9 +2217,25 @@ function refreshFootFeeStatus(){
 }
 refreshFootFeeStatus();
 
-/* =========================================================================
-   INIT
-   ========================================================================= */
+const LS_THEME = "biasharastart_theme";
+function applyTheme(theme){
+  const isDark = theme === "dark";
+  document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+  document.getElementById("themeLabel").textContent = isDark ? "🌙 Dark mode" : "☀️ Light mode";
+  document.getElementById("themeSwitch").setAttribute("aria-checked", String(isDark));
+}
+(function initTheme(){
+  const saved = localStorage.getItem(LS_THEME);
+  const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : (saved || "light");
+  applyTheme(current);
+})();
+document.getElementById("themeSwitch").addEventListener("click", ()=>{
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  const next = isDark ? "light" : "dark";
+  applyTheme(next);
+  localStorage.setItem(LS_THEME, next);
+});
+
 buildBizGrid();
 buildCountySelect();
 renderProgress();
