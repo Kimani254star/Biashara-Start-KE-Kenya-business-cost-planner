@@ -1,0 +1,6 @@
+{
+  "name": "BiasharaStart KE",
+  "description": "Kenya startup business cost planner with official government fees, county cost tiers, equipment estimates, profit & break-even calculators, and funding gap analysis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
