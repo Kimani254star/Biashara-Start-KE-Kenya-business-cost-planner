@@ -288,6 +288,7 @@ function buildCountySelect(){
     const opt = sel.options[sel.selectedIndex];
     const tier = opt.dataset.tier;
     document.getElementById("countyTierHint").textContent = state.county ? `${TIER_NAME[tier]} — rent & permit estimates scale ×${TIER_MULT[tier]}` : "";
+    validateNext();
   });
   document.getElementById("structSel").addEventListener("change", e=>{ state.structure = e.target.value; });
 }
@@ -305,7 +306,9 @@ function buildSizeGrid(){
         g.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));
         c.classList.add("sel");
         state.size = c.dataset.size;
+        validateNext();
       });
+      if(state.size && c.dataset.size===state.size) c.classList.add("sel");
     });
   }
   buildSizeGrid._render = render;
@@ -1356,3 +1359,69 @@ buildCountySelect();
 renderProgress();
 showStep(1);
 syncStep4();
+
+
+/* =========================================================================
+   EXTRAS: keyboard, remembered choices, collapsible sidebar, admin PIN
+   ========================================================================= */
+(function(){
+  /* Enter = Continue (not while typing in a multi-line box or on a button/select) */
+  document.addEventListener("keydown", e=>{
+    if(e.key!=="Enter" || e.shiftKey) return;
+    const t = e.target, tag = (t.tagName||"").toLowerCase();
+    if(tag==="textarea" || tag==="select" || tag==="a") return;
+    if(tag==="button" && !t.classList.contains("choice")) return;
+    if(!document.getElementById("view-calc").classList.contains("active")) return;
+        const n = document.getElementById("btnNext");
+    if(n && !n.disabled && n.offsetParent){ e.preventDefault(); n.click(); }
+  });
+
+  /* remember last county and size on this device */
+  const LK="biasharastart_last";
+  const getLast=()=>{ try{return JSON.parse(localStorage.getItem(LK)||"{}")||{};}catch(e){return {};} };
+  const setLast=o=>{ try{localStorage.setItem(LK,JSON.stringify(Object.assign(getLast(),o)));}catch(e){} };
+  const cs=document.getElementById("countySel"), last=getLast();
+  if(last.county && [...cs.options].some(o=>o.value===last.county)){
+    cs.value=last.county; cs.dispatchEvent(new Event("change"));
+  }
+  cs.addEventListener("change",()=>{ if(cs.value) setLast({county:cs.value}); });
+  document.getElementById("sizeGrid").addEventListener("click",e=>{
+    const c=e.target.closest("[data-size]"); if(c) setLast({size:c.dataset.size});
+  });
+  if(last.size){ state.size=last.size; }
+
+  /* collapsible sidebar */
+  const shell=document.querySelector(".app-shell"), SK="biasharastart_sb_hidden";
+  const setHidden=h=>{ shell.classList.toggle("sb-hidden",h); try{localStorage.setItem(SK,h?"1":"");}catch(e){} };
+  try{ if(localStorage.getItem(SK)) shell.classList.add("sb-hidden"); }catch(e){}
+  document.getElementById("sbHide").addEventListener("click",()=>setHidden(true));
+  document.getElementById("sbShow").addEventListener("click",()=>setHidden(false));
+
+  /* admin PIN (device-level lock: it stops casual edits, it is not server security) */
+  const PK="biasharastart_admin_pin";
+  async function hash(p){
+    try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("bs:"+p));
+      return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+    catch(e){ return btoa(unescape(encodeURIComponent("bs:"+p))); }
+  }
+  async function gate(){
+    if(sessionStorage.getItem("biasharastart_admin_ok")) return true;
+    let saved=null; try{saved=localStorage.getItem(PK);}catch(e){}
+    if(!saved){
+      const p=prompt("Set an admin PIN (4+ characters) to protect Update Fees:");
+      if(!p || p.length<4){ toast("Admin stays locked: a PIN of 4+ characters is needed"); return false; }
+      try{localStorage.setItem(PK,await hash(p));}catch(e){}
+    } else {
+      const p=prompt("Enter admin PIN:");
+      if(!p || await hash(p)!==saved){ toast("Wrong PIN"); return false; }
+    }
+    sessionStorage.setItem("biasharastart_admin_ok","1"); return true;
+  }
+  let passing=false;
+  document.getElementById("tabNav").addEventListener("click", async e=>{
+    const b=e.target.closest("button[data-view]");
+    if(!b || b.dataset.view!=="admin" || passing) return;
+    e.stopPropagation();
+    if(await gate()){ passing=true; b.click(); passing=false; }
+  }, true);
+})();
