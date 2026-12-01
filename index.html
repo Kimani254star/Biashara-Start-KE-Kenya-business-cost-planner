@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BiasharaStart KE — Know what your business really costs</title>
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem("biasharastart_theme");
+    if((!t || t === "system") && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+    if(t === "dark") document.documentElement.setAttribute("data-theme","dark");
+  }catch(e){}
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+<script>window.ACACIA_APPEARANCE={sidebar:'.sidebar',items:'.sidebar nav.tabs button'};</script>
+<script src="acacia-appearance.js"></script>
+</head>
+<body>
+
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">Bs</div>
+    <div>
+      <div class="brand-name">BiasharaStart<span style="color:var(--forest)">KE</span></div>
+      <span class="brand-tag">Kenya business cost planner</span>
+    </div>
+  </div>
+  <div class="theme-toggle">
+    <span id="themeLabel">☀️ Light mode</span>
+    <button class="switch" id="themeSwitch" role="switch" aria-checked="false" aria-label="Toggle dark mode"><i></i></button>
+  </div>
+  <nav class="tabs" id="tabNav">
+    <button data-view="calc" class="active">🧮 Calculator</button>
+    <button data-view="checklist">📋 Checklist</button>
+    <button data-view="gov">🏛️ Government Costs</button>
+    <button data-view="equip">🏪 Equipment &amp; Stock</button>
+    <button data-view="profit">💰 Monthly Profit</button>
+    <button data-view="breakeven">📈 Break-even</button>
+    <button data-view="gapview">💵 Funding Gap</button>
+    <button data-view="county">📍 County Info</button>
+    <button data-view="admin">🔄 Admin: Update Fees</button>
+    <button data-view="plans">📁 My Plans</button>
+    <button data-view="appearance">🎨 Appearance</button>
+  </nav>
+  <div class="sidebar-foot" id="capitalBadgeWrap" style="display:none">
+    <div class="pill-toggle">
+      <button class="on" id="capitalBadge" style="cursor:default"></button>
+    </div>
+  </div>
+</aside>
+
+<div class="main-col">
+<main>
+
+<!-- ===================== CALCULATOR VIEW ===================== -->
+<section class="view active" id="view-calc">
+  <div class="hero">
+    <div>
+      <h1>Know what your business really costs — before you start.</h1>
+      <p class="lede">Pick a business, tell us where and how big, and get three honest budgets: bare minimum, recommended, and comfortable. Every figure is labelled as an official fee or a market estimate, with a "Why?" behind it.</p>
+    </div>
+    <div class="hero-stamp">Verified<br><b>vs.</b><br>Estimated</div>
+  </div>
+
+  <div class="card">
+    <div class="progress" id="progressBar"></div>
+
+    <!-- STEP 1: business type -->
+    <div class="step active" data-step="1">
+      <h2>What business do you want to start?</h2>
+      <p class="hint">This decides which equipment, stock and licences we plan for.</p>
+      <div class="grid-choice" id="bizTypeGrid"></div>
+    </div>
+
+    <!-- STEP 2: location -->
+    <div class="step" data-step="2">
+      <h2>Where will it operate?</h2>
+      <p class="hint">County matters — rent and permit costs differ a lot across Kenya.</p>
+      <div class="row2">
+        <div class="field">
+          <label for="countySel">County</label>
+          <select id="countySel"></select>
+          <p class="fhint" id="countyTierHint"></p>
+        </div>
+        <div class="field">
+          <label for="townInput">Town / area (optional)</label>
+          <input type="text" id="townInput" placeholder="e.g. Westlands, CBD, Rongai">
+        </div>
+      </div>
+      <div class="field">
+        <label for="structSel">Business structure</label>
+        <select id="structSel">
+          <option value="sole" data-fee="950">Sole proprietorship (business name)</option>
+          <option value="partnership" data-fee="2000">Partnership</option>
+          <option value="ltd" data-fee="10650">Private limited company</option>
+        </select>
+        <p class="fhint">Affects the registration fee only — you can change this later.</p>
+      </div>
+    </div>
+
+    <!-- STEP 3: size -->
+    <div class="step" data-step="3">
+      <h2>How big is this business?</h2>
+      <p class="hint">Small, medium and large scale everything below — rent, equipment, stock and staffing.</p>
+      <div class="size-cards" id="sizeGrid"></div>
+    </div>
+
+    <!-- STEP 4: operating details -->
+    <div class="step" data-step="4">
+      <h2>A few operating details</h2>
+      <div class="row2">
+        <div class="field">
+          <label>Premises</label>
+          <select id="premisesSel">
+            <option value="rent">Renting a space</option>
+            <option value="home">Home-based / no separate premises</option>
+            <option value="own">Own the premises already</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="empInput">Number of employees at launch</label>
+          <input type="number" id="empInput" min="0" value="0">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="salesInput">Expected monthly sales (KSh)</label>
+          <input type="number" id="salesInput" min="0" placeholder="e.g. 150000">
+          <p class="fhint">Used for the profit and break-even calculators.</p>
+        </div>
+        <div class="field">
+          <label for="capitalInput">Capital you already have (KSh)</label>
+          <input type="number" id="capitalInput" min="0" placeholder="e.g. 200000">
+          <p class="fhint">We'll show your funding gap against each budget tier.</p>
+        </div>
+      </div>
+
+      <div class="field" id="actualRentField" style="display:none;">
+        <label for="actualRentInput">Already know your actual monthly rent? (optional)</label>
+        <input type="number" id="actualRentInput" min="0" placeholder="e.g. 30000 — leave blank to use our estimate">
+        <p class="fhint">If you set this, it replaces our market estimate everywhere — the rent deposit line, working capital, and the Monthly Profit Calculator prefill.</p>
+      </div>
+
+      <div class="field">
+        <label>Add a cost you're already sure about (optional)</label>
+        <p class="fhint" style="margin:0 0 8px;">Got an actual quote or figure — a signage vendor's price, a specific licence fee you've confirmed? Add it here and we'll use your number instead of guessing, in every budget tier.</p>
+        <div class="row3" style="align-items:end;margin-bottom:8px;">
+          <div style="grid-column:span 1;">
+            <input type="text" id="customCostLabel" placeholder="What is it? e.g. Signage vendor quote">
+          </div>
+          <div>
+            <input type="number" id="customCostAmount" min="0" placeholder="Amount (KSh)">
+          </div>
+          <button class="btn ghost" id="btnAddCustomCost" type="button" style="justify-content:center;">+ Add cost</button>
+        </div>
+        <div id="customCostList"></div>
+      </div>
+    </div>
+
+    <div class="wizard-nav">
+      <button class="btn ghost" id="btnBack" disabled>← Back</button>
+      <button class="btn primary" id="btnNext">Continue →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultsWrap" style="display:none;margin-top:34px;">
+    <div class="section-label">Your estimate</div>
+    <h2 id="resultsTitle" style="margin:0 0 4px;font-size:1.7rem;"></h2>
+    <p class="lede" id="resultsSub" style="color:var(--ink-soft);margin:0 0 18px;"></p>
+
+    <div class="tier-grid" id="tierGrid"></div>
+    <div id="gapBanner"></div>
+
+    <div class="download-bar">
+      <div class="download-bar-txt">
+        <b>Take this budget with you</b>
+        <span>Save it, export a free spreadsheet, share it on WhatsApp, or unlock a formatted PDF report.</span>
+      </div>
+      <div class="download-bar-btns">
+        <button class="btn ghost sm" id="btnSavePlan">💾 Save this plan</button>
+        <button class="btn ghost sm" id="btnShareWA">🟢 Share via WhatsApp</button>
+        <button class="btn ghost sm" id="btnDownloadCSV">⭳ Download CSV — free</button>
+        <button class="btn gold sm" id="btnDownloadPDF">🔒 Download PDF report — <span id="pdfPriceLabel">KSh 49</span></button>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <div class="section-label" style="margin:0">Full cost breakdown — <span id="tierLabelInline">Recommended</span></div>
+      <button class="btn ghost sm" id="btnRestart">↺ Start over</button>
+    </div>
+    <div class="disclaimer">📌 Figures marked <b>OFFICIAL</b> are known government fee structures at the time this planner was last updated by its administrator. Figures marked <b>ESTIMATE</b> are realistic Kenyan market ranges, not quotes. Figures marked <b>YOUR FIGURE</b> are amounts you entered yourself in step 4 — we use those exactly as given. Always confirm current rates on <span class="mono">eCitizen</span>, with KRA, and at your County Trade Office before committing funds. An administrator can update every default figure in the <b>Admin</b> tab.</div>
+    <div id="ledgerOut"></div>
+  </div>
+
+  <div class="empty" id="emptyCalc" style="margin-top:30px;">
+    <b>No numbers yet</b>
+    Work through the four steps above and your budget will appear here.
+  </div>
+</section>
+
+<!-- ===================== CHECKLIST VIEW ===================== -->
+<section class="view" id="view-checklist">
+  <div class="section-label">Requirements checklist</div>
+  <h2 style="margin-top:0">Everything to do before you open</h2>
+  <p class="lede" style="color:var(--ink-soft)">Complete the calculator first so this list is tailored to your business. Ticks are saved in this browser.</p>
+  <div id="checklistOut"></div>
+</section>
+
+<!-- ===================== GOVERNMENT COSTS VIEW ===================== -->
+<section class="view" id="view-gov">
+  <div class="section-label">Government costs</div>
+  <h2 style="margin-top:0">National fees, registrations & levies</h2>
+  <p class="lede" style="color:var(--ink-soft);max-width:70ch">These apply broadly across business types. County-level permits sit on the County Info tab since they vary by location. Run the calculator to see business-specific licences too.</p>
+  <div class="card" style="margin-top:18px;overflow-x:auto;">
+    <table class="gov" id="govTable"></table>
+  </div>
+  <div class="disclaimer">Rates change with each Finance Act and eCitizen fee schedule. Treat every OFFICIAL figure here as "last confirmed on the date shown", not a live feed.</div>
+</section>
+
+<!-- ===================== EQUIPMENT & STOCK VIEW ===================== -->
+<section class="view" id="view-equip">
+  <div class="section-label">Equipment & stock</div>
+  <h2 style="margin-top:0">What you'll need to buy</h2>
+  <div id="equipOut"></div>
+</section>
+
+<!-- ===================== PROFIT CALCULATOR VIEW ===================== -->
+<section class="view" id="view-profit">
+  <div class="section-label">Monthly profit calculator</div>
+  <h2 style="margin-top:0">Sales minus everything it costs to run the month</h2>
+  <div class="two-col">
+    <div class="card">
+      <div class="field">
+        <label for="p_sales">Monthly sales (KSh)</label>
+        <input type="number" id="p_sales" min="0">
+      </div>
+      <div class="field">
+        <label for="p_cogs">Cost of goods / stock used (% of sales)</label>
+        <input type="number" id="p_cogs" min="0" max="100" value="40">
+      </div>
+      <div class="field">
+        <label for="p_rent">Monthly rent (KSh)</label>
+        <input type="number" id="p_rent" min="0">
+      </div>
+      <div class="field">
+        <label for="p_wagebill">Total staff wages (KSh/month)</label>
+        <input type="number" id="p_wagebill" min="0">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="p_utilities">Utilities (KSh)</label>
+          <input type="number" id="p_utilities" min="0" value="6000">
+        </div>
+        <div class="field">
+          <label for="p_other">Other running costs (KSh)</label>
+          <input type="number" id="p_other" min="0" value="5000">
+        </div>
+      </div>
+      <div class="field">
+        <label for="p_tax">Estimated tax rate on turnover (%)</label>
+        <input type="number" id="p_tax" min="0" max="100" value="3">
+        <p class="fhint">Turnover Tax is 3% of gross monthly sales for most small businesses under the presumptive/turnover tax regime (KRA). Registered VAT/PAYE businesses will differ — adjust as needed.</p>
+      </div>
+      <button class="btn primary" id="btnCalcProfit" style="width:100%;justify-content:center;">Calculate profit</button>
+    </div>
+    <div>
+      <div class="result-box" id="profitBox">
+        <div class="k">Estimated monthly net profit</div>
+        <div class="v">KSh —</div>
+      </div>
+      <div class="card" style="margin-top:14px" id="profitBreakdown"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BREAK-EVEN VIEW ===================== -->
+<section class="view" id="view-breakeven">
+  <div class="section-label">Break-even calculator</div>
+  <h2 style="margin-top:0">How many customers a month do you need?</h2>
+  <div class="two-col">
+    <div class="card">
+      <div class="field">
+        <label for="b_fixed">Fixed monthly costs (rent + wages + utilities + other)</label>
+        <input type="number" id="b_fixed" min="0">
+        <p class="fhint">Costs you pay whether you sell anything or not.</p>
+      </div>
+      <div class="field">
+        <label for="b_price">Average price per sale / transaction (KSh)</label>
+        <input type="number" id="b_price" min="0">
+      </div>
+      <div class="field">
+        <label for="b_var">Average cost to deliver one sale — ingredients, stock, packaging (KSh)</label>
+        <input type="number" id="b_var" min="0">
+      </div>
+      <button class="btn primary" id="btnCalcBE" style="width:100%;justify-content:center;">Calculate break-even</button>
+    </div>
+    <div>
+      <div class="result-box" id="beBox">
+        <div class="k">Customers needed per month to break even</div>
+        <div class="v">—</div>
+      </div>
+      <div class="card" style="margin-top:14px" id="beBreakdown"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FUNDING GAP VIEW ===================== -->
+<section class="view" id="view-gapview">
+  <div class="section-label">Funding gap</div>
+  <h2 style="margin-top:0">What you have vs. what you need</h2>
+  <div id="gapOut"></div>
+</section>
+
+<!-- ===================== COUNTY VIEW ===================== -->
+<section class="view" id="view-county">
+  <div class="section-label">County-specific requirements</div>
+  <h2 style="margin-top:0">Why the same business costs different amounts in different counties</h2>
+  <p class="lede" style="color:var(--ink-soft);max-width:70ch">Kenya's 47 counties each pass their own Finance Act setting Single Business Permit bands, market/cess fees and health inspection charges. This planner groups counties into three cost tiers to scale rent and permit estimates — but always check your specific County Finance Act, since bands also depend on your exact business classification (floor area, seating, signage size, etc).</p>
+  <div class="card" style="margin-top:18px;">
+    <div style="margin-bottom:14px;"><span class="county-badge"><i class="tier-dot t1"></i>Tier 1 — highest cost (×1.4)</span><span class="county-badge"><i class="tier-dot t2"></i>Tier 2 — mid cost (×1.1)</span><span class="county-badge"><i class="tier-dot t3"></i>Tier 3 — lower cost (×0.8, default)</span></div>
+    <div id="countyListOut"></div>
+  </div>
+</section>
+
+<!-- ===================== ADMIN VIEW ===================== -->
+<section class="view" id="view-admin">
+  <div class="section-label">Administrator: update fees & prices</div>
+  <h2 style="margin-top:0">Government fees and market prices change — this app shouldn't need rebuilding</h2>
+  <p class="lede" style="color:var(--ink-soft);max-width:70ch">Edit any figure below. Changes save to this browser (localStorage) and apply everywhere immediately. Use Export to back up your edits or move them to another device/browser, and Import to load a backup.</p>
+
+  <div class="adminbar">
+    <div class="pill-toggle">
+      <button id="admin-common" class="on">National gov fees</button>
+      <button id="admin-biz">Business-specific items</button>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn ghost sm" id="btnExport">⭳ Export JSON</button>
+      <button class="btn ghost sm" id="btnImport">⭱ Import JSON</button>
+      <button class="btn gold sm" id="btnResetDefaults">↺ Reset to defaults</button>
+    </div>
+  </div>
+
+  <div class="card" id="adminCommonPanel"></div>
+  <div class="card" id="adminBizPanel" style="display:none;"></div>
+
+  <textarea id="importArea" style="display:none;margin-top:14px;" placeholder="Paste exported JSON here, then click Load"></textarea>
+  <button class="btn primary sm" id="btnLoadImport" style="display:none;margin-top:10px;">Load pasted JSON</button>
+</section>
+
+<!-- ===================== MY PLANS VIEW ===================== -->
+<section class="view" id="view-plans">
+  <div class="section-label">Saved plans</div>
+  <h2 style="margin-top:0">Compare businesses you're considering</h2>
+  <p class="lede" style="color:var(--ink-soft);max-width:70ch">Save a calculation with a name to come back to it later, or save two or three business ideas side by side to see which fits your capital best. Saved in this browser only.</p>
+  <div id="plansOut" style="margin-top:18px;"></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-top">
+      <div>
+        <div class="foot-brand">
+          <div class="brand-mark">Bs</div>
+          <div class="brand-name">BiasharaStart<span style="color:var(--gold-light)">KE</span></div>
+        </div>
+        <p class="foot-blurb">A Kenya-focused planning tool that turns "what business, where, how big?" into three honest startup budgets — with every figure traced to a source.</p>
+        <div class="foot-stamprow">
+          <span class="stamp o">Official</span>
+          <span class="stamp e">Estimate</span>
+          <span class="stamp c">Your figure</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="foot-h">Plan your business</div>
+        <ul class="foot-links">
+          <li><button data-goto="calc">Startup Calculator</button></li>
+          <li><button data-goto="checklist">Requirements Checklist</button></li>
+          <li><button data-goto="equip">Equipment &amp; Stock</button></li>
+          <li><button data-goto="county">County-specific Requirements</button></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="foot-h">Run the numbers</div>
+        <ul class="foot-links">
+          <li><button data-goto="gov">Government Costs</button></li>
+          <li><button data-goto="profit">Monthly Profit Calculator</button></li>
+          <li><button data-goto="breakeven">Break-even Calculator</button></li>
+          <li><button data-goto="gapview">Funding Gap</button></li>
+        </ul>
+        <div class="foot-h" style="margin-top:22px;">Official sources referenced</div>
+        <ul class="foot-links">
+          <li><a href="https://www.ecitizen.go.ke" target="_blank" rel="noopener">eCitizen <span>Business &amp; ID services</span></a></li>
+          <li><a href="https://brs.ecitizen.go.ke" target="_blank" rel="noopener">BRS <span>Business Registration Service</span></a></li>
+          <li><a href="https://itax.kra.go.ke" target="_blank" rel="noopener">iTax / KRA <span>PIN, Turnover Tax, VAT</span></a></li>
+          <li><a href="https://sha.go.ke" target="_blank" rel="noopener">SHA <span>Social Health Authority</span></a></li>
+          <li><a href="https://www.nssf.or.ke" target="_blank" rel="noopener">NSSF <span>Statutory pension</span></a></li>
+          <li><a href="https://www.nema.go.ke" target="_blank" rel="noopener">NEMA <span>Environmental licences</span></a></li>
+          <li><a href="https://www.kebs.org" target="_blank" rel="noopener">KEBS <span>Standards &amp; product marks</span></a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="foot-h">About this data</div>
+        <div class="foot-meta">
+          <div class="foot-meta-row"><span>Fee data</span><b id="footFeeVersion">Built-in defaults</b></div>
+          <div class="foot-meta-row"><span>Business types covered</span><b>9 + Other</b></div>
+          <div class="foot-meta-row"><span>Counties covered</span><b>All 47</b></div>
+          <div class="foot-meta-row"><span>Your edits stored</span><b>This browser only</b></div>
+        </div>
+        <p class="foot-blurb" style="margin-top:14px;">County permit bands and licence fees change with each Finance Act. An administrator can correct any figure in <button data-goto="admin" style="display:inline;background:none;border:none;padding:0;color:var(--gold-light);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font:inherit;">Admin: Update Fees</button> — no rebuild required.</p>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <p class="foot-legal">BiasharaStart KE is a planning tool, not legal, tax or financial advice. Figures marked <b style="color:var(--paper)">Official</b> reflect known government fee structures as last confirmed by this app's administrator; figures marked <b style="color:var(--paper)">Estimate</b> are realistic market ranges, not quotes. Always confirm current amounts with eCitizen, KRA, NEMA, KEBS, SHA, NSSF, the Ministry of Health and your County Government before committing capital.</p>
+      <button class="back-top" id="backTop">↑ Back to top</button>
+    </div>
+  </div>
+</footer>
+</div><!-- /main-col -->
+</div><!-- /app-shell -->
+
+<div class="toast" id="toast"></div>
+
+<!-- ===================== PAYMENT MODAL (PDF unlock) ===================== -->
+<div class="modal-overlay" id="payModal" style="display:none;">
+  <div class="modal-card">
+    <button class="modal-close" id="payModalClose" aria-label="Close">✕</button>
+    <div id="payModalBody">
+      <div class="section-label">Unlock PDF report</div>
+      <h3 style="margin:2px 0 4px;">One-time payment</h3>
+      <div class="modal-price"><span class="mono">KSh</span> <span id="payAmount">49</span></div>
+      <p style="font-size:.88rem;color:var(--ink-soft);margin:0 0 16px;">Get a clean, printable PDF of your full startup budget — good to share with a lender, SACCO, chama or business partner.</p>
+
+      <div class="field" style="margin-bottom:10px;">
+        <label for="mpesaPhone">M-Pesa phone number</label>
+        <input type="text" id="mpesaPhone" placeholder="07XX XXX XXX">
+      </div>
+      <button class="btn primary" id="btnPayNow" style="width:100%;justify-content:center;">Pay with M-Pesa</button>
+
+      <div class="pay-status" id="payStatus"></div>
+
+      <div class="pay-note">🔧 <b>Payment integration point.</b> This is a working demo — no real charge happens here. In production, this button calls a payment gateway (e.g. the <b>M-Pesa Daraja STK Push API</b>, or Stripe/Flutterwave for card payments) and only unlocks the download once that gateway confirms the transaction.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APPEARANCE VIEW ===================== -->
+<section class="view" id="view-appearance">
+  <div class="section-label">Appearance</div>
+  <h2 style="margin-top:0">Make the app look the way you like</h2>
+  <div data-acacia-appearance></div>
+</section>
+
+<!-- ===================== HIDDEN PRINT-ONLY REPORT (used for PDF export) ===================== -->
+<div id="printReport"></div>
+
+
+<script src="script.js"></script>
+</body>
+</html>
