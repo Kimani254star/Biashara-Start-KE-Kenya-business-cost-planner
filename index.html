@@ -43,6 +43,7 @@
     <button data-view="county">📍 County Info</button>
     <button data-view="admin">🔄 Admin: Update Fees</button>
     <button data-view="plans">📁 My Plans</button>
+    <div class="nav-group-label">Settings</div>
     <button data-view="appearance">🎨 Appearance</button>
   </nav>
   <div class="sidebar-foot" id="capitalBadgeWrap" style="display:none">
@@ -359,6 +360,16 @@
   <div id="plansOut" style="margin-top:18px;"></div>
 </section>
 
+<!-- ===================== APPEARANCE VIEW ===================== -->
+<section class="view" id="view-appearance">
+  <div class="section-label">Settings</div>
+  <h2 style="margin-top:0">🎨 Appearance</h2>
+  <p class="lede" style="color:var(--ink-soft);max-width:70ch">Theme, sidebar colour, text colour, font and font size. Changes apply instantly and are remembered on this device.</p>
+  <div class="card" style="margin-top:18px;max-width:640px;">
+    <div data-acacia-appearance></div>
+  </div>
+</section>
+
 </main>
 
 <footer>
@@ -452,13 +463,6 @@
     </div>
   </div>
 </div>
-
-<!-- ===================== APPEARANCE VIEW ===================== -->
-<section class="view" id="view-appearance">
-  <div class="section-label">Appearance</div>
-  <h2 style="margin-top:0">Make the app look the way you like</h2>
-  <div data-acacia-appearance></div>
-</section>
 
 <!-- ===================== HIDDEN PRINT-ONLY REPORT (used for PDF export) ===================== -->
 <div id="printReport"></div>

@@ -485,3 +485,8 @@ footer{
 /* ===== Funding gap: savings & loan tools ===== */
 .gap-tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;}
 @media(max-width:800px){.gap-tool-grid{grid-template-columns:1fr;}}
+
+/* ===== Appearance view (same look as the other sub-modules) ===== */
+.nav-group-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.6;padding:14px 20px 4px;}
+#view-appearance .acap-card{border:none;padding:0;max-width:none;margin:0;}
+#view-appearance .acap-head{display:none;}
