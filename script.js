@@ -1436,3 +1436,18 @@ syncStep4();
 if("serviceWorker" in navigator && location.protocol!=="file:"){
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
+
+/* Install app button */
+(function(){
+  const btn=document.getElementById("btnInstall"); if(!btn) return;
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if(standalone) return;
+  let dp=null;
+  window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); dp=e; btn.style.display=""; });
+  window.addEventListener("appinstalled",()=>{ btn.style.display="none"; toast("App installed"); });
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)) btn.style.display="";
+  btn.addEventListener("click",async()=>{
+    if(dp){ dp.prompt(); await dp.userChoice; dp=null; btn.style.display="none"; }
+    else alert("On iPhone: tap the Share button in Safari, then 'Add to Home Screen'.");
+  });
+})();
