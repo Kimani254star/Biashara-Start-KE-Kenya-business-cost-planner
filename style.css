@@ -507,3 +507,15 @@ footer{
 .tier-chart .tc-row.sel .tc-fill{background:var(--gold,#C8962E);}
 .tier-chart .tc-amt{font-variant-numeric:tabular-nums;font-weight:700;}
 @media(max-width:600px){.tier-chart .tc-row{grid-template-columns:80px 1fr auto;}}
+
+/* ===== Account / sign-in ===== */
+.acct-modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px;}
+.acct-box{position:relative;width:100%;max-width:380px;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:22px;}
+.acct-box h3{margin:0 0 4px;} .acct-sub{margin:0 0 12px;color:var(--ink-soft);font-size:.9rem;}
+.acct-x{position:absolute;top:8px;right:10px;border:0;background:none;color:inherit;font-size:24px;cursor:pointer;}
+.acct-box label{display:block;font-size:.8rem;font-weight:700;margin:10px 0;}
+.acct-box input{display:block;width:100%;margin-top:4px;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit;}
+.acct-row{display:flex;gap:8px;margin-top:6px;}
+.acct-or{text-align:center;margin:12px 0;color:var(--ink-soft);font-size:.85rem;}
+.acct-google{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:#333;font:inherit;font-weight:700;cursor:pointer;}
+.acct-link{text-align:center;margin:10px 0 0;font-size:.85rem;}

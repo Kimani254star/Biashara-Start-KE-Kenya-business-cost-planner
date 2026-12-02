@@ -16,9 +16,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1F4D3A">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <script>window.ACACIA_APPEARANCE={sidebar:'.sidebar',items:'.sidebar nav.tabs button'};</script>
-<script src="acacia-appearance.js?v=7"></script>
+<script src="acacia-appearance.js?v=8"></script>
 </head>
 <body>
 
@@ -48,6 +48,7 @@
     <button data-view="county">📍 County Info</button>
     <button data-view="admin">🔄 Admin: Update Fees</button>
     <button data-view="plans">📁 My Plans</button>
+    <button id="btnAccount" type="button">👤 Sign in</button>
     <button id="btnInstall" type="button" style="display:none">📲 Install app</button>
     <div class="nav-group-label">Settings</div>
     <button data-view="appearance">🎨 Appearance</button>
@@ -475,6 +476,8 @@
 <div id="printReport"></div>
 
 
-<script src="script.js?v=7"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="script.js?v=8"></script>
+<script src="cloud.js?v=8"></script>
 </body>
 </html>

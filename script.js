@@ -678,7 +678,11 @@ const LS_PLANS = "biasharastart_plans_v1";
 function loadPlans(){
   try{ return JSON.parse(localStorage.getItem(LS_PLANS) || "[]"); }catch(e){ return []; }
 }
-function savePlansArr(arr){ localStorage.setItem(LS_PLANS, JSON.stringify(arr)); }
+function savePlansArr(arr){
+  const prev = loadPlans();
+  localStorage.setItem(LS_PLANS, JSON.stringify(arr));
+  if(window.BSCloud) BSCloud.pushDiff(prev, arr);
+}
 
 document.getElementById("btnSavePlan").addEventListener("click", ()=>{
   if(!state.computed){ toast("Run the calculator first"); return; }
