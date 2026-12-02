@@ -498,3 +498,12 @@ footer{
 .sb-hidden .sidebar{display:none;}
 .sb-hidden #sbShow{display:block;}
 @media(max-width:900px){#sbHide,#sbShow{display:none !important;}.sb-hidden .sidebar{display:flex;}}
+
+/* ===== Results chart ===== */
+.tier-chart{margin:18px 0 8px;padding:14px 16px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;}
+.tier-chart .tc-row{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:.85rem;}
+.tier-chart .tc-bar{height:14px;border-radius:7px;background:rgba(128,128,128,.15);overflow:hidden;}
+.tier-chart .tc-fill{height:100%;border-radius:7px;background:var(--forest);transition:width .5s;}
+.tier-chart .tc-row.sel .tc-fill{background:var(--gold,#C8962E);}
+.tier-chart .tc-amt{font-variant-numeric:tabular-nums;font-weight:700;}
+@media(max-width:600px){.tier-chart .tc-row{grid-template-columns:80px 1fr auto;}}

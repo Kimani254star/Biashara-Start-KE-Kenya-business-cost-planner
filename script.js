@@ -522,6 +522,12 @@ function computeAndRender(){
   wrap.scrollIntoView({behavior:"smooth", block:"start"});
 }
 
+function drawTierChart(items, tiers){
+  const box = document.getElementById("tierChart"); if(!box) return;
+  const vals = tiers.map(t=>({t, v:Math.round(tierTotal(items, t.key))}));
+  const max = Math.max.apply(null, vals.map(x=>x.v)) || 1;
+  box.innerHTML = vals.map(x=>`<div class="tc-row ${state.selectedTier===x.t.key?'sel':''}"><span>${x.t.name}</span><div class="tc-bar"><div class="tc-fill" style="width:${Math.max(3,Math.round(x.v/max*100))}%"></div></div><span class="tc-amt">KSh ${x.v.toLocaleString("en-KE")}</span></div>`).join("");
+}
 function renderTiers(items){
   const grid = document.getElementById("tierGrid");
   const tiers = [
@@ -537,6 +543,7 @@ function renderTiers(items){
       <div class="tamt"><sup>KSh</sup> ${Math.round(total).toLocaleString("en-KE")}</div>
     </div>`;
   }).join("");
+  drawTierChart(items, tiers);
   grid.querySelectorAll(".tier").forEach(el=>{
     el.addEventListener("click", ()=>{
       state.selectedTier = el.dataset.tier;
@@ -1425,3 +1432,7 @@ syncStep4();
     if(await gate()){ passing=true; b.click(); passing=false; }
   }, true);
 })();
+
+if("serviceWorker" in navigator && location.protocol!=="file:"){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
